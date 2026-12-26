@@ -1,0 +1,126 @@
+
+import torch
+import torch.nn as nn
+from PIL import Image
+from torchvision import transforms
+import net
+import function
+import os
+
+# Select device
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
+
+# Load pretrained models
+vgg = net.vgg
+decoder = net.decoder
+
+vgg.load_state_dict(
+    torch.load("models/vgg_normalised.pth", map_location=DEVICE)
+)
+
+decoder.load_state_dict(
+    torch.load("models/decoder.pth", map_location=DEVICE)
+)
+
+# Keep required VGG layers
+vgg = nn.Sequential(*list(vgg.children())[:31])
+
+vgg = vgg.to(DEVICE).eval()
+decoder = decoder.to(DEVICE).eval()
+
+transform = transforms.ToTensor()
+
+# Maximum image dimension
+MAX_SIZE = 512
+
+
+def load_image(path):
+
+    with Image.open(path) as img:
+        image = img.convert("RGB")
+
+    # Preserve original aspect ratio
+    width, height = image.size
+
+    scale = min(MAX_SIZE / max(width, height), 1.0)
+
+    new_width = max(4, int(round(width * scale / 4)) * 4)
+    new_height = max(4, int(round(height * scale / 4)) * 4)
+
+    # High quality resizing
+    image = image.resize(
+        (new_width, new_height),
+        Image.Resampling.LANCZOS
+    )
+
+    print("Input Image Resolution:", image.size)
+
+    return transform(image).unsqueeze(0).to(DEVICE)
+
+
+def run_style_transfer(
+    content_path,
+    style_path,
+    output_path,
+    alpha=1.0
+):
+
+    # Load images
+    content = load_image(content_path)
+    style = load_image(style_path)
+
+    # AI Style Transfer
+    with torch.inference_mode():
+
+        content_features = vgg(content)
+        style_features = vgg(style)
+
+        target = function.adaptive_instance_normalization(
+            content_features,
+            style_features
+        )
+
+        target = (
+            alpha * target +
+            (1 - alpha) * content_features
+        )
+
+        output = decoder(target)
+
+    # Convert tensor into image
+    output = output.squeeze(0).cpu().clamp(0, 1)
+
+    output_image = transforms.ToPILImage()(output)
+    # Convert tensor into image
+output = output.squeeze(0).cpu().clamp(0, 1)
+
+output_image = transforms.ToPILImage()(output)
+
+# Check image resolution
+print("Output Shape:", output.shape)
+print("Output Size:", output_image.size)
+
+# Create output folder
+os.makedirs(
+    os.path.dirname(output_path) or ".",
+    exist_ok=True
+)
+
+    # Create output folder
+    os.makedirs(
+        os.path.dirname(output_path) or ".",
+        exist_ok=True
+    )
+
+    # Save high quality PNG
+    output_image.save(
+        output_path,
+        format="PNG"
+    )
+
+    print("Generated Image Resolution:", output_image.size)
+    print("Artwork saved successfully!")
+
+    return output_path
