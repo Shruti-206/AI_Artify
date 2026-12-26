@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | AI Artify</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="login-page">
+
+    <nav class="navbar">
+        <h2>🎨 AI Artify</h2>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+        </div>
+    </nav>
+
+    <section class="auth-container">
+
+        <div class="auth-card">
+
+            <h1>Welcome to <span>AI Artify</span></h1>
+
+            <p class="auth-description">
+                Login or create an account to start creating AI artwork.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <p class="flash-message">{{ message }}</p>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="auth-tabs">
+                <button type="button" onclick="showLogin()">
+                    Login
+                </button>
+
+                <button type="button" onclick="showSignup()">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- LOGIN FORM -->
+
+            <form id="loginForm" method="POST" action="/login">
+
+                <input type="hidden" name="action" value="login">
+
+                <label>Email Address</label>
+
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       required>
+
+                <label>Password</label>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Enter your password"
+                       required>
+
+                <button type="submit" class="generate-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <!-- SIGN UP FORM -->
+
+            <form id="signupForm"
+                  method="POST"
+                  action="/login"
+                  style="display:none;">
+
+                <input type="hidden" name="action" value="signup">
+
+                <label>Username</label>
+
+                <input type="text"
+                       name="username"
+                       placeholder="Enter your name"
+                       required>
+
+                <label>Email Address</label>
+
+                <input type="email"
+                       name="email"
+                       placeholder="Enter your email"
+                       required>
+
+                <label>Password</label>
+
+                <input type="password"
+                       name="password"
+                       placeholder="Minimum 8 characters"
+                       minlength="8"
+                       required>
+
+                <button type="submit" class="generate-btn">
+                    Create Account
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <script>
+
+        function showLogin() {
+            document.getElementById("loginForm").style.display = "block";
+            document.getElementById("signupForm").style.display = "none";
+        }
+
+        function showSignup() {
+            document.getElementById("loginForm").style.display = "none";
+            document.getElementById("signupForm").style.display = "block";
+        }
+
+    </script>
+
+</body>
+</html>

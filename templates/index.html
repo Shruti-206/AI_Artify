@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Artify | AI Style Transfer</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+<canvas id="networkCanvas"></canvas>
+<!-- Animated Earth with Orbit Rings -->
+<div class="earth-animation">
+
+    <div class="orbit-ring orbit-one"></div>
+    <div class="orbit-ring orbit-two"></div>
+
+    <img
+        src="{{ url_for('static', filename='images/earth.png') }}"
+        class="earth-globe"
+        alt="Rotating Earth"
+    >
+
+</div>
+    <!-- Navigation Bar -->
+<nav class="navbar">
+
+    <h2>🎨 AI Artify</h2>
+
+    <div class="nav-links">
+
+        <a href="/login">Login</a>
+
+        <a href="/">Home</a>
+
+        <a href="#upload">Create Art</a>
+
+        <a href="#about">About</a>
+
+        <a href="/history">History</a>
+
+    </div>
+
+</nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <p class="tagline">✨ AI POWERED ART GENERATOR</p>
+
+        <h1>Turn Your Photos Into
+            <span>Beautiful Art</span>
+        </h1>
+
+        <p class="hero-text">
+            Transform your ordinary images into amazing artwork
+            using Neural Style Transfer with AdaIN.
+        </p>
+
+        <a href="#upload" class="start-btn">Create Your Artwork ✨</a>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="main-section" id="upload">
+
+        <h2 class="section-title">Create Your AI Artwork</h2>
+
+        <p class="section-description">
+            Upload two images and let AI create something amazing!
+        </p>
+
+        <form action="/upload" method="POST"
+              enctype="multipart/form-data">
+
+            <div class="upload-container">
+
+                <!-- Content Image -->
+                <div class="upload-card">
+                    <div class="upload-icon">🖼️</div>
+                    <h3>Content Image</h3>
+                    <p>Choose the photo you want to transform.</p>
+
+                    <input type="file"
+                           id="contentInput"
+                           name="content_image"
+                           accept="image/*"
+                           required>
+
+                    <img id="contentPreview"
+                         class="preview-image"
+                         alt="Content Preview">
+                </div>
+
+                <!-- Style Image -->
+                <div class="upload-card">
+                    <div class="upload-icon">🎨</div>
+                    <h3>Style Image</h3>
+                    <p>Choose the painting or artistic style.</p>
+
+                    <input type="file"
+                           id="styleInput"
+                           name="style_image"
+                           accept="image/*"
+                           required>
+
+                    <img id="stylePreview"
+                         class="preview-image"
+                         alt="Style Preview">
+                </div>
+
+            </div>
+
+            <!-- Style Strength -->
+            <div class="strength-box">
+                <label for="alpha">Style Strength</label>
+
+                <p>Adjust how much artistic style you want.</p>
+
+                <input type="range"
+                       id="alpha"
+                       name="alpha"
+                       min="0"
+                       max="1"
+                       step="0.1"
+                       value="1">
+
+                <span id="strengthValue">100%</span>
+            </div>
+
+            <button type="submit" class="generate-btn">
+                ✨ Generate Artwork
+            </button>
+
+        </form>
+    </section>
+
+    <!-- Uploaded Images -->
+    {% if content_file and style_file %}
+
+    <section class="result-section">
+
+        <h2>Your Uploaded Images</h2>
+
+        <div class="result-container">
+
+            <div class="result-card">
+                <h3>Original Content</h3>
+                <img src="{{ url_for('static',
+                filename='uploads/' + content_file) }}"
+                alt="Content Image">
+            </div>
+
+            <div class="result-card">
+                <h3>Selected Style</h3>
+                <img src="{{ url_for('static',
+                filename='uploads/' + style_file) }}"
+                alt="Style Image">
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    <!-- Generated Artwork -->
+    {% if output_file %}
+
+    <section class="result-section">
+
+        <h2>✨ Your AI Generated Artwork</h2>
+
+        <p>Your image has been transformed successfully!</p>
+
+        <div class="generated-card">
+
+            <img src="{{ url_for('static',
+            filename='outputs/' + output_file) }}"
+            alt="AI Generated Artwork">
+
+            <a href="{{ url_for('static',
+            filename='outputs/' + output_file) }}"
+            download class="download-btn">
+                ⬇ Download Artwork
+            </a>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+    <!-- About Section -->
+    <section class="about-section" id="about">
+
+        <h2>How AI Artify Works</h2>
+
+        <div class="steps-container">
+
+            <div class="step-card">
+                <h3>01. Upload</h3>
+                <p>Upload your content and style images.</p>
+            </div>
+
+            <div class="step-card">
+                <h3>02. AI Processing</h3>
+                <p>AdaIN extracts and combines image styles.</p>
+            </div>
+
+            <div class="step-card">
+                <h3>03. Create</h3>
+                <p>Get your own AI generated artwork.</p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <h3>🎨 AI Artify</h3>
+        <p>Neural Style Transfer with AdaIN</p>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+
+        function previewImage(inputId, previewId) {
+
+            const input = document.getElementById(inputId);
+            const preview = document.getElementById(previewId);
+
+            input.addEventListener("change", function() {
+
+                const file = this.files[0];
+
+                if (file) {
+                    preview.src = URL.createObjectURL(file);
+                    preview.style.display = "block";
+                }
+
+            });
+
+        }
+
+        previewImage("contentInput", "contentPreview");
+        previewImage("styleInput", "stylePreview");
+
+        const slider = document.getElementById("alpha");
+        const valueText = document.getElementById("strengthValue");
+
+        slider.addEventListener("input", function() {
+            valueText.textContent = Math.round(this.value * 100) + "%";
+        });
+
+    </script>
+<script>
+const canvas = document.getElementById("networkCanvas");
+const ctx = canvas.getContext("2d");
+
+let width, height;
+let nodes = [];
+
+function resizeCanvas() {
+    width = canvas.width = window.innerWidth;
+    height = canvas.height = window.innerHeight;
+
+    nodes = [];
+
+    for (let i = 0; i < 65; i++) {
+        nodes.push({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.65,
+            vy: (Math.random() - 0.5) * 0.65,
+            radius: Math.random() * 1.5 + 1
+        });
+    }
+}
+
+function animateNetwork() {
+    ctx.clearRect(0, 0, width, height);
+
+    nodes.forEach(node => {
+        node.x += node.vx;
+        node.y += node.vy;
+
+        if (node.x < 0 || node.x > width) node.vx *= -1;
+        if (node.y < 0 || node.y > height) node.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, node.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(100, 180, 255, 0.7)";
+        ctx.fill();
+    });
+
+    nodes.forEach((a, i) => {
+        nodes.slice(i + 1).forEach(b => {
+            const dx = a.x - b.x;
+            const dy = a.y - b.y;
+            const distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance < 140) {
+                ctx.beginPath();
+                ctx.moveTo(a.x, a.y);
+                ctx.lineTo(b.x, b.y);
+                ctx.strokeStyle =
+                    `rgba(100, 160, 255, ${0.18 * (1 - distance / 140)})`;
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+            }
+        });
+    });
+
+    requestAnimationFrame(animateNetwork);
+}
+
+window.addEventListener("resize", resizeCanvas);
+
+resizeCanvas();
+animateNetwork();
+</script>
+</body>
+</html>
+

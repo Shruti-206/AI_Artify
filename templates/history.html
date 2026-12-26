@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Artwork History | AI Artify</title>
+
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <h2>🎨 AI Artify</h2>
+
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/history">History</a>
+            <a href="/more">More</a>
+            <a href="/logout">Logout</a>
+        </div>
+
+    </nav>
+
+    <!-- History Section -->
+    <section class="history-section">
+
+        <h1>🎨 Your Artwork History</h1>
+
+        <p>Welcome, {{ session.username }}!</p>
+
+        <p class="history-description">
+            Explore all your previously generated AI artworks.
+        </p>
+
+        {% if artworks %}
+
+        <!-- Delete All Artworks Button -->
+        <div class="clear-history-container">
+
+            <form action="{{ url_for('clear_history') }}"
+                  method="POST"
+                  onsubmit="return confirm('Are you sure you want to delete ALL your artworks? This action cannot be undone.');">
+
+                <button type="submit" class="clear-all-btn">
+                    🗑 Delete All Artworks
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="history-container">
+
+            {% for artwork in artworks %}
+
+            <div class="history-card">
+
+                <h3>Artwork #{{ artwork.id }}</h3>
+
+                <img
+                    src="{{ url_for('static', filename='outputs/' + artwork.output_file) }}"
+                    alt="Generated Artwork"
+                >
+
+                <p>
+                    <strong>Generated:</strong>
+                    {{ artwork.created_at }}
+                </p>
+
+                <div class="history-images">
+
+                    <div>
+                        <p>Original Content</p>
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + artwork.content_file) }}"
+                            alt="Original Content"
+                        >
+                    </div>
+
+                    <div>
+                        <p>Selected Style</p>
+
+                        <img
+                            src="{{ url_for('static', filename='uploads/' + artwork.style_file) }}"
+                            alt="Selected Style"
+                        >
+                    </div>
+
+                </div>
+
+                <!-- Download Artwork -->
+                <a href="{{ url_for('static', filename='outputs/' + artwork.output_file) }}"
+                   download class="download-btn">
+
+                    ⬇ Download Artwork
+
+                </a>
+
+                <!-- Delete Individual Artwork -->
+                <form action="{{ url_for('delete_artwork', artwork_id=artwork.id) }}"
+                      method="POST"
+                      onsubmit="return confirm('Are you sure you want to delete this artwork?');">
+
+                    <button type="submit" class="delete-btn">
+                        🗑 Delete Artwork
+                    </button>
+
+                </form>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-history">
+
+            <h2>No Artwork Yet! 🎨</h2>
+
+            <p>
+                Your generated artworks will appear here.
+            </p>
+
+            <a href="/#upload" class="start-btn">
+                Create Your First Artwork ✨
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</body>
+</html>
